@@ -642,7 +642,6 @@ def is_already_running():
 import time
 import ctypes
 import pystray
-import keyboard
 import requests
 import mouse
 import win32gui
@@ -655,7 +654,9 @@ import win32con
 import win32api
 import threading
 import ctypes
-from ctypes import Array, Structure, Union, _Pointer, _SimpleCData, wintypes
+import atexit
+from ctypes import Array, Structure, Union, _Pointer, _SimpleCData, wintypes, c_int, CFUNCTYPE, POINTER
+from ctypes.wintypes import DWORD, BOOL, HHOOK, WPARAM, LPARAM, HMODULE, LPCWSTR
 import xml.etree.ElementTree as ET
 import glob
 from win32api import MapVirtualKey
@@ -720,6 +721,7 @@ key_codes = {
 
 shell32 = ctypes.windll.shell32
 user32 = ctypes.windll.user32
+kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
 AttachThreadInput = user32.AttachThreadInput
 AttachThreadInput.argtypes = [
     ctypes.wintypes.DWORD,
@@ -748,6 +750,38 @@ shell32.DragFinish.restype = None
 shell32.DragFinish.argtypes = [wintypes.WPARAM]
 shell32.DragAcceptFiles.restype = None
 shell32.DragAcceptFiles.argtypes = [wintypes.HWND, wintypes.BOOL]
+
+GetModuleHandleW = kernel32.GetModuleHandleW
+GetModuleHandleW.restype = HMODULE
+GetModuleHandleW.argtypes = [LPCWSTR]
+
+user32 = ctypes.WinDLL('user32', use_last_error=True)
+UnhookWindowsHookEx = user32.UnhookWindowsHookEx
+UnhookWindowsHookEx.argtypes = [HHOOK]
+UnhookWindowsHookEx.restype = BOOL
+
+lock = threading.Lock()
+ULONG_PTR = POINTER(DWORD)
+keypress_callback = None
+
+modifier_normalizer = {
+    0xA0: 0x10, 0xA1: 0x10,
+    0xA2: 0x11, 0xA3: 0x11,
+    0xA4: 0x12, 0xA5: 0x12
+}
+
+registered_keys_combination = {}
+registered_individual_keys = set()
+keys_currently_pressed = set()
+
+class KBDLLHOOKSTRUCT(Structure):
+    _fields_ = [("vkCode", DWORD),
+                ("scanCode", DWORD),
+                ("flags", DWORD),
+                ("time", c_int),
+                ("dwExtraInfo", ULONG_PTR)]
+
+LowLevelKeyboardProc = CFUNCTYPE(c_int, WPARAM, LPARAM, POINTER(KBDLLHOOKSTRUCT))
 
 class LUID(ctypes.Structure):
     _fields_ = [
@@ -853,6 +887,108 @@ class DISPLAYCONFIG_TARGET_DEVICE_NAME(ctypes.Structure):
     ]
 ########################################Globals section########################################################################################################################################################################
 
+def clean_hotkey_string(keys_str: str) -> str:
+    if len(keys_str) == 1:
+        return 'plus' if keys_str == '+' else keys_str
+    return keys_str.replace('+++', '+plus+').replace('++', '+plus')
+
+def parse_to_keycode_tuple(keys_str: str) -> tuple:
+    cleaned = clean_hotkey_string(keys_str)
+    parts = cleaned.lower().split('+')
+    codes = []
+    for part in parts:
+        if part not in key_codes:
+            raise TypeError(f"The key symbol '{part}' is invalid.")
+        code = key_codes[part]
+        codes.append(modifier_normalizer.get(code, code))
+    return tuple(sorted(list(set(codes))))
+
+def add_hotkey(keys, on_keys_press, args=(), suppress=False):
+    if not keys or not isinstance(keys, str):
+        raise TypeError('Hotkey definitions must be a valid non-empty string.')
+    if not callable(on_keys_press):
+        raise TypeError('The callback argument must be a callable execution target.')
+    
+    combo_tuple = parse_to_keycode_tuple(keys)
+    
+    with lock:
+        registered_keys_combination[combo_tuple] = {
+            'callback': on_keys_press,
+            'args': args,
+            'suppress': suppress
+        }
+        for code in combo_tuple:
+            if code not in registered_individual_keys:
+                registered_individual_keys.add(code)
+
+def remove_hotkey(keys):
+    if not keys:
+        return
+    try:
+        combo_tuple = parse_to_keycode_tuple(keys)
+        with lock:
+            if combo_tuple in registered_keys_combination:
+                del registered_keys_combination[combo_tuple]
+                
+                registered_individual_keys.clear()
+                for active_combo in registered_keys_combination.keys():
+                    for code in active_combo:
+                        if code not in registered_individual_keys:
+                            registered_individual_keys.add(code)
+    except TypeError:
+        pass
+
+def start_intercept_thread():
+    global keypress_callback
+    print('1')
+    def keyboard_handler(nCode, wParam, lParam):
+        WM_KEYDOWN = 0x0100
+        WM_KEYUP = 0x0101
+        WM_SYSKEYDOWN = 0x0104
+        WM_SYSKEYUP = 0x0105
+        
+        suppress_signal = False
+
+        if nCode >= 0:
+            raw_vk = lParam.contents.vkCode
+            normalized_vk = modifier_normalizer.get(raw_vk, raw_vk)
+
+            with lock:
+                if wParam in (WM_KEYDOWN, WM_SYSKEYDOWN):
+                    print('2')
+                    is_new_press = normalized_vk not in keys_currently_pressed
+                    keys_currently_pressed.add(normalized_vk)
+                    
+                    if normalized_vk in registered_individual_keys:
+                        print('3')
+                        current_combo = tuple(sorted(list(keys_currently_pressed)))
+                        if current_combo in registered_keys_combination:
+                            print('4')
+                            meta = registered_keys_combination[current_combo]
+                            if is_new_press:
+                                print('5')
+                                threading.Thread(target=meta['callback'], args=meta['args'], daemon=True).start()
+                            if meta['suppress']:
+                                print('6')
+                                suppress_signal = True
+
+                elif wParam in (WM_KEYUP, WM_SYSKEYUP):
+                    keys_currently_pressed.discard(normalized_vk)
+
+        if suppress_signal:
+            return 1
+        return user32.CallNextHookEx(None, nCode, wParam, lParam)
+
+    keypress_callback = LowLevelKeyboardProc(keyboard_handler)
+    handle = GetModuleHandleW(None)
+    keyboard_hook = user32.SetWindowsHookExW(c_int(13), keypress_callback, wintypes.HINSTANCE(handle), DWORD(0))
+    atexit.register(user32.UnhookWindowsHookEx, keyboard_hook)
+
+    msg = wintypes.MSG()
+    while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
+        user32.TranslateMessage(ctypes.byref(msg))
+        user32.DispatchMessageW(ctypes.byref(msg))
+        
 def make_lparam(vk, scan_code, extended=False, previous_state=0, transition=0):
     repeat_count = 1
     extended_bit = 1 if extended else 0
@@ -945,7 +1081,7 @@ def on_systray_click_enable_layers():
         options[vmix_process_name]['keys'].update(layers_options)
         for key, value in layers_options.items():
             if (key not in keys_add_to_hotkey and key not in modifiers_add_to_hotkey):
-                keyboard.add_hotkey(key, on_key_press, args=(key,), suppress=True)
+                add_hotkey(key, on_key_press, args=(key,), suppress=True)
                 layers_keys_add_to_hotkey.append(key)
     else:
         options=options_backup
@@ -1619,65 +1755,102 @@ class fullscreen_window:
         self.fullscreen(selected_value,moniter_name)
 
     def create_widgets(self):
-        for widget in self.root.winfo_children():
-            if isinstance(widget, tk.Frame):
-                widget.destroy()
-        global fullscreen_ffplay
-        global old_all_monitors
-        min_x = min(s['x'] for s in old_all_monitors)
-        min_y = min(s['y'] for s in old_all_monitors)
-        max_x = max(s['x'] + s['width'] for s in old_all_monitors)
-        max_y = max(s['y'] + s['height'] for s in old_all_monitors)
-
-        total_width = max_x - min_x
-        total_height = max_y - min_y
-
-        max_allowed_w = 1080
-        max_allowed_h = 550
-
-        scale_x = max_allowed_w / total_width
-        scale_y = max_allowed_h / total_height
-        scale = min(scale_x, scale_y)
-
-        margin_x = 50
-        margin_y = 50
-
-        combo_options = [t('None'), t('Main Output'), t('Output 2'),t('Output 3'),t('Output 4'), f'{t("Main Output")} ({t("Stretch it")})', f'{t("Output 2")} ({t("Stretch it")})',f'{t("Output 3")} ({t("Stretch it")})',f'{t("Output 4")} ({t("Stretch it")})']
-        for screen in old_all_monitors:
-            local_x = int((screen['x'] - min_x) * scale) + margin_x
-            local_y = int((screen['y'] - min_y) * scale) + margin_y
-            local_w = int(screen['width'] * scale)
-            local_h = int(screen['height'] * scale)
-            self.screen_box = tk.Frame(
-                self.root, 
-                bg='#ff4d4d',
-                highlightbackground='#b30000', 
-                highlightthickness=2
-            )
-            self.screen_box.place(x=local_x, y=local_y, width=local_w, height=local_h)
-
-            self.lbl = tk.Label(
-                self.screen_box, 
-                text=f'{screen["name_string"]}\n{screen["monitor_name"]}\n({screen["width"]}x{screen["height"]}){("\n" + t("Primary")) if screen["is_primary"] else ""}', 
-                bg='#ff4d4d', 
-                fg='white',
-                font=(self.font[0], 9, 'bold')
-            )
+            for widget in self.root.winfo_children():
+                if isinstance(widget, tk.Frame):
+                    widget.destroy()
+            global fullscreen_ffplay
+            global old_all_monitors
             
-            self.lbl.pack(side='top', fill='x', pady=(5, 2))
-            self.controls_list[f'combobox_{screen["name"]}'] = ttk.Combobox(self.screen_box, values=combo_options, state='readonly')
-            if screen['name'] in fullscreen_ffplay:
-                self.controls_list[f'combobox_{screen["name"]}'].set(fullscreen_ffplay[screen['name']]['in_device'])
-            else:
-                self.controls_list[f'combobox_{screen["name"]}'].set(combo_options[0])
-            self.controls_list[f'combobox_{screen["name"]}'].pack(side='bottom', pady=(0, 5), padx=5, fill='x')
-            self.controls_list[f'combobox_{screen["name"]}'].bind('<<ComboboxSelected>>', lambda event, moniter_name=screen['name']: self.option_click(event, moniter_name))
-        self.root.update_idletasks()
-        self.root.minsize(
-            self.main_frame.winfo_reqwidth() + 10,
-            self.main_frame.winfo_reqheight() + 10
-        )
-        self.root.deiconify()
+            # 1. Calculate boundaries of the monitor setup
+            min_x = min(s['x'] for s in old_all_monitors)
+            min_y = min(s['y'] for s in old_all_monitors)
+            max_x = max(s['x'] + s['width'] for s in old_all_monitors)
+            max_y = max(s['y'] + s['height'] for s in old_all_monitors)
+
+            total_width = max_x - min_x
+            total_height = max_y - min_y
+
+            # Maximum boundaries allowed for the preview area
+            max_allowed_w = 966
+            max_allowed_h = 500
+
+            # 2. Determine scaling factor
+            scale_x = max_allowed_w / total_width
+            scale_y = max_allowed_h / total_height
+            scale = min(scale_x, scale_y)
+
+            # 3. Force geometry update so we know the true window size
+            self.root.update_idletasks()
+            window_width = self.root.winfo_width()
+            window_height = self.root.winfo_height()
+            
+            # Fallback to standard sizes if window hasn't rendered yet
+            if window_width <= 1: window_width = 1066 
+            if window_height <= 1: window_height = 600
+
+            # 4. Calculate the size the monitor layout takes up after scaling
+            scaled_layout_w = int(total_width * scale)
+            scaled_layout_h = int(total_height * scale)
+
+            # 5. Perfect Center Alignment: Compute true center offsets relative to the window
+            # This guarantees 1 monitor or 4 monitors will sit dead-center horizontally and vertically
+            margin_x = int((window_width - scaled_layout_w) / 2)
+            margin_y = int((window_height - scaled_layout_h) / 2)
+            
+            tk.Label(self.root, text=t('External Output\'s must be enabled from settings window, Then click "External" button on vMix\'s main window at the bottom.'), font=(font_family,10,'bold'), fg="red", bg="yellow").place(x=5, y=5)
+            
+            combo_options = [t('None'), t('Main Output'), t('Output 2'), t('Output 3'), t('Output 4'), f'{t("Main Output")} ({t("Stretch it")})', f'{t("Output 2")} ({t("Stretch it")})', f'{t("Output 3")} ({t("Stretch it")})', f'{t("Output 4")} ({t("Stretch it")})']
+            
+            for screen in old_all_monitors:
+                # Position monitor frames relative to the calculated central canvas margins
+                local_x = int((screen['x'] - min_x) * scale) + margin_x
+                local_y = int((screen['y'] - min_y) * scale) + margin_y
+                local_w = int(screen['width'] * scale)
+                local_h = int(screen['height'] * scale)
+                
+                self.screen_box = tk.Frame(
+                    self.root, 
+                    bg='#ff4d4d',
+                    highlightbackground='#b30000', 
+                    highlightthickness=2
+                )
+                self.screen_box.place(x=local_x, y=local_y, width=local_w, height=local_h)
+
+                # --- Perfectly center UI elements inside the box (Horizontal & Vertical) ---
+                self.screen_box.grid_columnconfigure(0, weight=1)
+                self.screen_box.grid_rowconfigure(0, weight=1) # Top spacer (pushes label down)
+                self.screen_box.grid_rowconfigure(1, weight=0) # Row for label
+                self.screen_box.grid_rowconfigure(2, weight=1) # Middle spacer (pushes label up & combobox down)
+                self.screen_box.grid_rowconfigure(3, weight=0) # Row for com
+
+                self.lbl = tk.Label(
+                    self.screen_box, 
+                    text=f'{screen["name_string"]}\n{screen["monitor_name"]}\n({screen["width"]}x{screen["height"]}){("\n" + t("Primary")) if screen["is_primary"] else ""}', 
+                    bg='#ff4d4d', 
+                    fg='white',
+                    font=(self.font[0], 9, 'bold'),
+                    justify='center'
+                )
+                # Label sits in Row 1
+                self.lbl.grid(row=1, column=0, sticky='ew', padx=5)
+                
+                self.controls_list[f'combobox_{screen["name"]}'] = ttk.Combobox(self.screen_box, values=combo_options, state='readonly')
+                if screen['name'] in fullscreen_ffplay:
+                    self.controls_list[f'combobox_{screen["name"]}'].set(fullscreen_ffplay[screen['name']]['in_device'])
+                else:
+                    self.controls_list[f'combobox_{screen["name"]}'].set(combo_options[0])
+                    
+                # Combobox sits in Row 3 (bottom) with padding to keep it off the absolute edge
+                self.controls_list[f'combobox_{screen["name"]}'].grid(row=3, column=0, sticky='ew', pady=(0, 10), padx=10)
+                self.controls_list[f'combobox_{screen["name"]}'].bind('<<ComboboxSelected>>', lambda event, moniter_name=screen['name']: self.option_click(event, moniter_name))
+                
+            self.root.update_idletasks()
+            self.root.minsize(
+                self.main_frame.winfo_reqwidth() + 10,
+                self.main_frame.winfo_reqheight() + 10
+            )
+            self.root.deiconify()
+        
 def save_pdf(import_vmix, srcfile, target_folder, dpi, rotation, flip_h, flip_v, result_queue):
     try:
         import pymupdf
@@ -3620,13 +3793,75 @@ for key, value in options.items():
     if 'keys' not in value: continue
     for key2, value2 in value['keys'].items():
         if key2 in keys_add_to_hotkey: continue
-        keyboard.add_hotkey(key2, on_key_press, args=(key2,), suppress=True)
+        add_hotkey(key2, on_key_press, args=(key2,), suppress=True)
         keys_add_to_hotkey.append(key2)
         
 for registered_modifier in registered_modifiers:
     if registered_modifier in keys_add_to_hotkey: continue
-    keyboard.add_hotkey(registered_modifier, on_key_modifier_press, args=(registered_modifier,), suppress=False)
+    add_hotkey(registered_modifier, on_key_modifier_press, args=(registered_modifier,), suppress=False)
     modifiers_add_to_hotkey.append(registered_modifier)
+
+def restart_inputs(key_pressed):
+    windows = []
+    windows = get_windows_by_process(vmix_process_name)
+    if len(windows)==0:
+        return False
+    page = f'http://127.0.0.1:{str(vmix_port)}/api/'
+    try:
+        response = requests.get(page, timeout=0.2)
+    except:
+        return False
+    xmlDoc = ET.fromstring(response.text)
+    for input_element in xmlDoc.findall(".//input"):
+        key = input_element.get('key')
+        if key:
+            try:
+                response = requests.get(f'http://127.0.0.1:{str(vmix_port)}/api/?Function=pause&input={key}', timeout=0.4)
+                time.sleep(0.05)
+                response = requests.get(f'http://127.0.0.1:{str(vmix_port)}/api/?Function=Restart&Input={key}', timeout=0.4)
+            except:
+                continue
+    return True
+
+def restart_inputs_exclude(key_pressed):
+    windows = []
+    windows = get_windows_by_process(vmix_process_name)
+    if len(windows)==0:
+        return
+    page = f'http://127.0.0.1:{str(vmix_port)}/api/'
+    try:
+        response = requests.get(page, timeout=0.2)
+    except:
+        return
+        
+    exlude_list = []
+    xmlDoc = ET.fromstring(response.text)
+    
+    active_number_node = xmlDoc.find('./active')
+    
+    if active_number_node is not None:
+        active_node = xmlDoc.find(f'./inputs/input[@number=\'{active_number_node.text}\']')
+        exlude_list.append(active_node.get('key'))
+        for overlayNode in active_node:
+            exlude_list.append(overlayNode.get('key'))
+            
+    for input_element in xmlDoc.findall(".//input"):
+        key = input_element.get('key')
+        if key:
+            if key in exlude_list:
+                continue
+            try:
+                response = requests.get(f'http://127.0.0.1:{str(vmix_port)}/api/?Function=pause&input={key}', timeout=0.4)
+                time.sleep(0.05)
+                response = requests.get(f'http://127.0.0.1:{str(vmix_port)}/api/?Function=Restart&Input={key}', timeout=0.4)
+            except:
+                continue
+    return True
+    
+restart_inputs_shortcut = 'Ctrl+Shift+R'
+restart_inputs_exclude_active_shortcut = 'Ctrl+Shift+Q'
+add_hotkey(restart_inputs_shortcut, restart_inputs, args=(restart_inputs_shortcut,))
+add_hotkey(restart_inputs_exclude_active_shortcut, restart_inputs_exclude, args=(restart_inputs_exclude_active_shortcut,))
 
 def main():
     global root
@@ -3635,6 +3870,11 @@ def main():
     global thread_monitor_ffmpeg_processes
     global thread_monitor_screens
     global virtual_audio_device_id
+    keyboard_thread = threading.Thread(target=start_intercept_thread, daemon=True)
+    keyboard_thread.start()
+    print(registered_keys_combination)
+    print(registered_individual_keys)
+    print(keys_currently_pressed)
     multiprocessing.freeze_support()
     load_settings_fromfile()
     check_startup()
