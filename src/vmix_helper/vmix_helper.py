@@ -1,8 +1,10 @@
 #################################################Options section
-version = '0.9.6'
+version = '0.9.7'
 vmix_process_name = 'vmix64.exe'
 vmix_port = 8088
 http_file_server_port = 80
+http_file_server_idle_timeout = 60
+http_file_server_keep_partial_minutes = 10
 menu_settings = {'enable_auto_powerpoint_pause':True,
                  'enable_framing_layout_on_click_output_window':True
                 }
@@ -626,7 +628,37 @@ External Output:
     'Saving progress.':
         'Saving progress.',
     'The screens are in duplicate mode, Change the mode to extend.':
-        'The screens are in duplicate mode, Change the mode to extend.'
+        'The screens are in duplicate mode, Change the mode to extend.',
+    'Selected:':
+        'Selected:',
+    'Starting upload...':
+        'Starting upload...',
+    'Finishing upload...':
+        'Finishing upload...',
+    'Speed':
+        'Speed',
+    'Elapsed':
+        'Elapsed',
+    'Stalled':
+        'Stalled',
+    'Cancel':
+        'Cancel',
+    'Upload cancelled.':
+        'Upload cancelled.',
+    'The screen will stay on until the upload finishes.':
+        'The screen will stay on until the upload finishes.',
+    'Keep this screen on until the upload finishes.':
+        'Keep this screen on until the upload finishes.',
+    'Paused:':
+        'Paused:',
+    'Connection lost. The upload will continue automatically from where it stopped.':
+        'Connection lost. The upload will continue automatically from where it stopped.',
+    'Continuing an unfinished upload from':
+        'Continuing an unfinished upload from',
+    'This file can no longer be read. Choose it again and upload: it will continue where it stopped.':
+        'This file can no longer be read. Choose it again and upload: it will continue where it stopped.',
+    'Could not save the file:':
+        'Could not save the file:'
 }
 #################################################translation section
 def t(string):
@@ -755,6 +787,7 @@ import traceback
 
 icon_base64 = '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JP+9eCT/vXgks7t2IgC9eCRsvXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgkbL15JAC9eCSnvXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCSzu3YiAL14JGy9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCRsvXkkAL14JKe9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JLO7diIAvXgkbL14JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JGy9eSQAvXgkp714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgks7t2IgC9eCRsvXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgkbL15JAC9eCSnvXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCSzu3YiAL14JGy9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCRsvXkkAL14JKe9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JLO7diIAvXgkbL14JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JGy9eSQAvXgkp714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgks7t2IgG9eCRsvXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgk/714JP+9eCT/vXgkp714JKe9eCSnvXgkp714JKe9eCSnvXgkp714JKe9eCSovXgkR715JAC9eCRuvXgkqr14JKe9eCSnvXgkp714JKe9eCSnvXgkp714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'
 icon = Image.open(BytesIO(base64.b64decode(icon_base64)))
+UPLOAD_KEEP_AWAKE_VIDEO = 'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAZ1bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAApp0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAISbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABvW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAX1zdGJsAAAAuXN0c2QAAAAAAAAAAQAAAKlhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAL2F2Y0MBQsAK/+EAF2dCwAqmEXsBEAAAAwAQAAADAKDxImEYAQAFaMhCMTIAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAL4AAAC+AAAAAYc3R0cwAAAAAAAAABAAAACgAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAAApUAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAA4c3RjbwAAAAAAAAAKAAAGugAACVcAAAlqAAAJeQAACYwAAAmbAAAJrgAACb0AAAnQAAAJ4wAAAwV0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAAB9AAAAAAAAAAAAAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAEAAABAAAAAAJ9bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAfQAAAQoBVxAAAAAAALWhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABTb3VuZEhhbmRsZXIAAAACKG1pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAAB7HN0YmwAAAB+c3RzZAAAAAAAAAABAAAAbm1wNGEAAAAAAAAAAQAAAAAAAAAAAAEAEAAAAAAfQAAAAAAANmVzZHMAAAAAA4CAgCUAAgAEgICAF0AVAAAAAAAfQAAAAT8FgICABRWIVuUABoCAgAECAAAAFGJ0cnQAAAAAAAAfQAAAAT8AAAAgc3R0cwAAAAAAAAACAAAAEAAABAAAAAABAAACgAAAAHxzdHNjAAAAAAAAAAkAAAABAAAAAQAAAAEAAAACAAAAAgAAAAEAAAAEAAAAAQAAAAEAAAAFAAAAAgAAAAEAAAAGAAAAAQAAAAEAAAAHAAAAAgAAAAEAAAAIAAAAAQAAAAEAAAAJAAAAAgAAAAEAAAALAAAAAQAAAAEAAABYc3RzegAAAAAAAAAAAAAAEQAAABUAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAAPHN0Y28AAAAAAAAACwAABqUAAAlPAAAJYgAACXUAAAmEAAAJlwAACaYAAAm5AAAJyAAACdsAAAnuAAAAGnNncGQBAAAAcm9sbAAAAAIAAAAB//8AAAAcc2JncAAAAAByb2xsAAAAAQAAABEAAAABAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAA1VtZGF03gIATGF2YzYwLjMxLjEwMgACMEAOAAACgQYF//993EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTE2IGRlYmxvY2s9MTotMzotMyBhbmFseXNlPTB4MToweDEzMSBtZT11bWggc3VibWU9MTAgcHN5PTEgcHN5X3JkPTIuMDA6MC43MCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0yNCBjaHJvbWFfbWU9MSB0cmVsbGlzPTIgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTQgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NjAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4yMACAAAAADGWIggL5zkxQAB/fwAEYIAcBGCAHAAAAB0GaHAXznUABGCAHARggBwAAAAdBmioBfOdQARggBwAAAAdBmjsBfOdQARggBwEYIAcAAAAHQZpJAF851AEYIAcAAAAHQZpZQF851AEYIAcBGCAHAAAAB0GaaYBfOdQBGCAHAAAAB0GaecBfOdQBGCAHARggBwAAAAdBmoiAFs51ARggBwEYIAcAAAAHQZqYkBXOdQEYIAc='
 modifier = ''
 ffmpeg_processes = []
 ffmpeg_processes_lock = threading.Lock()
@@ -5738,121 +5771,6 @@ def close_all_full_screens():
 
 def on_systray_click_editscript():
     subprocess.Popen(["notepad.exe", __file__])
-
-def re_register(new_pc_name=None, just_rename_pc=False, charls_proxy=False, charls_proxy_cert=None):
-    if new_pc_name is None:
-        return False,'new_pc_name is None'
-    import win32event
-    if just_rename_pc:
-        with suppress(Exception):
-            commands = f'-Command "Rename-Computer -NewName \'{new_pc_name}\' -Restart"'
-            shell.ShellExecuteEx(lpVerb='runas', lpFile='powershell.exe', lpParameters=commands)
-        return True,
-
-    if charls_proxy:
-        if not os.path.isfile(charls_proxy_cert):
-            return False,'Please add charls proxy cert path'
-            
-    windows = get_windows_by_process(vmix_process_name)
-    if len(windows)>0:
-        for window in windows:
-            try:
-                os.kill(window['pid'],signal.SIGINT)
-            except:continue
-    match = os.path.expandvars('%ALLUSERSPROFILE%\\vMix\\es.xml')
-    
-    if os.path.isfile(match):
-        try:
-            with open(match, 'r', encoding='utf-8') as f:
-                xmlDoc = ET.fromstring(f.read().strip())
-            decoded_old_machineKey = base64.b64decode(xmlDoc.find('machineKey').text).decode('utf-8')
-            re_match = re.search(r'Microsoft Windows [0-9.]+ .* ([\w-]+) \d+ .* [0-9A-F]{16} .{1,} .{1,} [01]{14} \d+', decoded_old_machineKey)
-            if re_match:
-                old_pc_name = re_match.group(1)
-            else:
-                return False,"File {match} could be corrupted.\nUse vmix to re register."
-            decoded_new_machineKey = decoded_old_machineKey.replace(old_pc_name,new_pc_name)
-            encoded_new_machineKey = base64.b64encode(decoded_new_machineKey.encode('utf-8')).decode('utf-8')
-
-            headers = {
-                'User-Agent': 'Mozilla/4.0 (compatible; MSIE 6.0; MS Web Services Client Protocol 4.0.30319.42000)',
-                'Content-Type': 'text/xml; charset=utf-8',
-                'SOAPAction': '"http://vmix.com.au/CreateProductKey"',
-                'Host': 'www.vmix.com',
-                'Accept-Encoding': None,
-                'Accept': None
-            }
-            email = ''.join(random.choices(string.ascii_letters + string.digits, k=9)) + '@gmail.com'
-            body = f'<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"><soap:Body><CreateProductKey xmlns="http://vmix.com.au/"><Email>{email}</Email><Trial>true</Trial><MachineID>{encoded_new_machineKey}</MachineID></CreateProductKey></soap:Body></soap:Envelope>'
-            
-            if charls_proxy:
-                response = requests.post('https://www.vmix.com/VMixService2.asmx', headers=headers, data=body, proxies={'http': 'http://127.0.0.1:8888','https': 'http://127.0.0.1:8888'}, verify=charls_proxy_cert)
-            else:
-                response = requests.post('https://www.vmix.com/VMixService2.asmx', headers=headers, data=body)
-            if response.status_code != 200:raise RuntimeError(f'Response error:\n{response.text}')
-            
-            xmlDoc = ET.fromstring(response.text)
-            
-            if xmlDoc.find('.//{*}CreateProductKeyResult') is not None:
-                headers['SOAPAction'] = '"http://vmix.com.au/Register"'
-                body = f'<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"><soap:Body><Register xmlns="http://vmix.com.au/"><MachineID>{encoded_new_machineKey}</MachineID><ProductKey>{xmlDoc.find('.//{*}CreateProductKeyResult').text}</ProductKey><Version>29.0.0.47</Version></Register></soap:Body></soap:Envelope>'
-                if charls_proxy:
-                    response = requests.post('https://www.vmix.com/VMixService2.asmx', headers=headers, data=body, proxies={'http': 'http://127.0.0.1:8888','https': 'http://127.0.0.1:8888'}, verify=charls_proxy_cert)
-                else:
-                    response = requests.post('https://www.vmix.com/VMixService2.asmx', headers=headers, data=body)
-                if response.status_code != 200:raise RuntimeError(f'Response error:\n{response.text}')
-                xmlDoc = ET.fromstring(response.text)
-                if xmlDoc.find('.//{*}Signature') is not None:
-                    if xmlDoc.find('.//{*}Edition') is not None:
-                        signature = xmlDoc.find('.//{*}Signature').text
-                        new_es = base64.b64decode(xmlDoc.find('.//{*}Edition').text).decode('utf-8')
-                        files = ['%ALLUSERSPROFILE%\\vMix\\es.xml','%ALLUSERSPROFILE%\\vMix\\backups\\es.xml.1','%ALLUSERSPROFILE%\\vMix\\backups\\es.xml.2']
-                        for file in files:
-                            match = os.path.expandvars(file)
-                            if os.path.isfile(match):
-                                with open(match, 'w', encoding='utf-8', newline='') as f:
-                                    f.write(new_es)
-                        files = ['%ALLUSERSPROFILE%\\vMix\\s.xml','%ALLUSERSPROFILE%\\vMix\\backups\\s.xml.1','%ALLUSERSPROFILE%\\vMix\\backups\\s.xml.2']
-                        for file in files:
-                            match = os.path.expandvars(file)
-                            if os.path.isfile(match):
-                                with open(match, 'w', encoding='utf-8', newline='') as f:
-                                    f.write(signature)
-                        command = f'''-Command "
-                                $ComputerName = '{new_pc_name}'
-
-                                Remove-ItemProperty -path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -name 'Hostname'
-                                Remove-ItemProperty -path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -name 'NV Hostname'
-
-                                Set-ItemProperty -path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Computername\\Computername' -name 'Computername' -value $ComputerName
-                                Set-ItemProperty -path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Computername\\ActiveComputername' -name 'Computername' -value $ComputerName
-                                Set-ItemProperty -path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -name 'Hostname' -value $ComputerName
-                                Set-ItemProperty -path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -name 'NV Hostname' -value  $ComputerName
-                                Set-ItemProperty -path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -name 'AltDefaultDomainName' -value $ComputerName
-                                Set-ItemProperty -path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -name 'DefaultDomainName' -value $ComputerName
-                                
-                                ipconfig /renew
-                                ipconfig /flushdns
-                                ipconfig /registerdns
-                                
-                                set COMPUTERNAME=$ComputerName
-                                "'''
-                        proc = shell.ShellExecuteEx(lpVerb='runas', lpFile='powershell.exe', lpParameters=command, nShow=win32con.SW_SHOWNORMAL, fMask=64)
-                        if proc['hProcess']:
-                            win32event.WaitForSingleObject(proc['hProcess'], win32event.INFINITE)
-                            return True,
-                        else:
-                            return False,
-                    else:
-                        raise RuntimeError(f"Can't find 'Edition' value:\n{response.text}")
-                else:
-                    raise RuntimeError(f"Can't find 'Signature' value:\n{response.text}")
-            else:
-                raise RuntimeError(f"Can't find 'CreateProductKeyResult' value:\n{response.text}")
-        except Exception as e:
-            return False,str(e)
-    else:
-        return False,f"File {os.path.expandvars('%ALLUSERSPROFILE%\\vMix\\es.xml')} don't exist!!"
         
 def build_menu():
     global icon
@@ -5923,247 +5841,779 @@ def run_server():
             threading.Thread(target=close_server, args=(), daemon=True).start()
         http_server_is_running = False
     else:
-        http_server_is_running = True
         threading.Thread(target=run_server_thread_1, args=(), daemon=True).start()
     with suppress(Exception):
         systray.update_menu()
     
+HTTP_UPLOAD_PAGE = r'''<!DOCTYPE html>
+<html>
+<head>
+    <title>@@T_UPLOAD@@</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f9f9f9; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { font-size: 18px; padding: 10px 20px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: #e1e1e1; }
+        .btn:disabled { opacity: 0.5; cursor: default; }
+        .btn-submit { background: #007bff; color: white; border: none; margin-top: 15px; width: 100%; }
+        .btn-submit:hover:enabled { background: #0056b3; }
+        .btn-cancel { margin-top: 12px; width: 100%; font-size: 16px; }
+        #progress-container { display: none; margin-top: 20px; }
+        .progress-head { display: flex; justify-content: space-between; gap: 10px; font-weight: bold; }
+        .current-file { margin-top: 4px; font-size: 14px; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .progress-bar-wrapper { background: #eee; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+        .progress-bar { height: 20px; width: 0%; background: #28a745; transition: width 0.2s linear; }
+        .progress-bar.paused { background: #e0a800; }
+        .stats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 15px; color: #333; font-variant-numeric: tabular-nums; }
+        .stats b { color: #000; }
+        .note { margin-top: 10px; font-size: 14px; color: #555; }
+        .warn { color: #c77700; }
+        #status { margin-top: 15px; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>@@T_UPLOAD_FILES@@</h2>
+
+        <form id="uploadForm">
+            <button type="button" class="btn" id="choose-btn" onclick="document.getElementById('filesid').click()">@@T_CHOOSE_FILES@@</button>
+            <input type="file" name="files" style="display:none;" id="filesid" multiple required>
+            <div id="files_name"><br><label>@@T_NO_FILES@@</label></div>
+
+            <input type="submit" id="submit-btn" class="btn btn-submit" value="@@T_UPLOAD@@">
+        </form>
+
+        <div id="progress-container">
+            <div class="progress-head"><span id="progress-label"></span><span id="progress-bytes"></span></div>
+            <div id="current-file" class="current-file"></div>
+            <div class="progress-bar-wrapper">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div class="stats">
+                <span>@@T_SPEED@@: <b id="speed">--</b></span>
+                <span>@@T_ETA@@: <b id="eta">--:--</b></span>
+                <span>@@T_ELAPSED@@: <b id="elapsed">00:00</b></span>
+            </div>
+            <div id="resume-note" class="note"></div>
+            <div id="wake-note" class="note"></div>
+            <button type="button" id="cancel-btn" class="btn btn-cancel">@@T_CANCEL@@</button>
+        </div>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const T = @@T_JSON@@;
+        const KEEP_AWAKE_VIDEO = 'data:video/mp4;base64,@@KEEP_AWAKE_VIDEO@@';
+        const CHUNK_SIZE = 8 * 1024 * 1024;
+        const STALL_SECONDS = 20;
+        const MAX_RETRY_DELAY = 10000;
+
+        const $ = id => document.getElementById(id);
+        const fileInput = $('filesid'), filesNameDiv = $('files_name'), form = $('uploadForm');
+        const submitBtn = $('submit-btn'), chooseBtn = $('choose-btn'), cancelBtn = $('cancel-btn');
+        const progressContainer = $('progress-container'), progressBar = $('progress-bar');
+        const progressLabel = $('progress-label'), progressBytes = $('progress-bytes'), currentFileEl = $('current-file');
+        const speedEl = $('speed'), etaEl = $('eta'), elapsedEl = $('elapsed');
+        const resumeNote = $('resume-note'), wakeNote = $('wake-note'), statusDiv = $('status');
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        }
+        function formatBytes(bytes) {
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+            return (i === 0 ? bytes.toFixed(0) : bytes.toFixed(bytes < 10 ? 2 : 1)) + ' ' + units[i];
+        }
+        function formatTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return '--:--';
+            seconds = Math.round(seconds);
+            const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+            const pad = n => String(n).padStart(2, '0');
+            return (h > 0 ? h + ':' + pad(m) : pad(m)) + ':' + pad(s);
+        }
+        function showNoFiles() {
+            filesNameDiv.innerHTML = '<br><label>' + escapeHtml(T.no_files) + '</label>';
+        }
+
+        const keepAwake = {
+            wanted: false,
+            sentinel: null,
+            video: null,
+            start() { this.wanted = true; this.acquire(); },
+            acquire() {
+                if (window.isSecureContext && 'wakeLock' in navigator) {
+                    navigator.wakeLock.request('screen').then(sentinel => {
+                        if (!this.wanted) { sentinel.release().catch(() => {}); return; }
+                        this.sentinel = sentinel;
+                        sentinel.addEventListener('release', () => { this.sentinel = null; });
+                        wakeNote.textContent = T.wake_on;
+                    }).catch(() => this.playVideo());
+                } else {
+                    this.playVideo();
+                }
+            },
+            playVideo() {
+                if (!this.video) {
+                    const v = document.createElement('video');
+                    v.setAttribute('playsinline', '');
+                    v.setAttribute('muted', '');
+                    v.muted = true;
+                    v.loop = true;
+                    v.setAttribute('aria-hidden', 'true');
+                    v.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
+                    v.src = KEEP_AWAKE_VIDEO;
+                    document.body.appendChild(v);
+                    this.video = v;
+                }
+                wakeNote.textContent = T.wake_hint;
+                const played = this.video.play();
+                if (played && played.catch) played.catch(() => {});
+            },
+            stop() {
+                this.wanted = false;
+                if (this.sentinel) { this.sentinel.release().catch(() => {}); this.sentinel = null; }
+                if (this.video) this.video.pause();
+                wakeNote.textContent = '';
+            }
+        };
+
+        fileInput.addEventListener('change', function () {
+            if (this.files.length === 0) { showNoFiles(); return; }
+            let total = 0;
+            let res = '<br><strong>' + escapeHtml(T.selected) + '</strong><br>';
+            for (let i = 0; i < this.files.length; i++) {
+                total += this.files[i].size;
+                res += escapeHtml(this.files[i].name) + ' (' + formatBytes(this.files[i].size) + ')<br>';
+            }
+            if (this.files.length > 1) res += '<strong>' + formatBytes(total) + '</strong><br>';
+            filesNameDiv.innerHTML = res;
+        });
+
+        let session = null;
+
+        class FatalError extends Error {}
+
+        function request(method, url, body, contentType, onProgress) {
+            return new Promise((resolve, reject) => {
+                const x = new XMLHttpRequest();
+                session.xhr = x;
+                session.xhrIsUpload = !!onProgress;
+                x.open(method, url, true);
+                if (contentType) x.setRequestHeader('Content-Type', contentType);
+                if (onProgress) x.upload.onprogress = onProgress;
+                x.onload = () => {
+                    session.xhr = null;
+                    let data = null;
+                    try { data = JSON.parse(x.responseText); } catch (e) {}
+                    resolve({status: x.status, data: data});
+                };
+                x.onerror = () => { session.xhr = null; reject(new Error('network')); };
+                x.onabort = () => { session.xhr = null; reject(new Error('aborted')); };
+                x.send(body);
+            });
+        }
+
+        async function readSlice(blob) {
+            if (blob.arrayBuffer) return new Uint8Array(await blob.arrayBuffer());
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(new Uint8Array(reader.result));
+                reader.onerror = () => reject(reader.error);
+                reader.readAsArrayBuffer(blob);
+            });
+        }
+
+        async function fileFingerprint(file) {
+            let hash = 0x811c9dc5;
+            const add = bytes => {
+                for (let i = 0; i < bytes.length; i++) {
+                    hash ^= bytes[i];
+                    hash = Math.imul(hash, 0x01000193) >>> 0;
+                }
+            };
+            try {
+                add(await readSlice(file.slice(0, 65536)));
+                if (file.size > 65536) add(await readSlice(file.slice(Math.max(65536, file.size - 65536))));
+            } catch (e) {
+                throw new FatalError(T.file_unreadable);
+            }
+            return hash.toString(16).padStart(8, '0');
+        }
+
+        async function uploadFile(file) {
+            const fingerprint = await fileFingerprint(file);
+            const init = await request('POST', '/upload/init',
+                JSON.stringify({name: file.name, size: file.size, fingerprint: fingerprint}), 'application/json');
+            if (init.status !== 200 || !init.data) {
+                if (init.data && init.data.error && init.status < 500) throw new FatalError(init.data.error);
+                throw new Error('init failed');
+            }
+            session.uploadId = init.data.id;
+            session.offset = init.data.offset;
+            if (init.data.done) return init.data.name;
+            if (session.offset > 0 && !session.announcedResume) {
+                resumeNote.textContent = T.resuming + ' ' + formatBytes(session.offset);
+                session.announcedResume = true;
+            }
+
+            let noProgressReplies = 0;
+            while (session.offset < file.size) {
+                const start = session.offset;
+                const end = Math.min(start + CHUNK_SIZE, file.size);
+                session.chunkLoaded = 0;
+                const reply = await request('PUT', '/upload/' + session.uploadId + '?offset=' + start,
+                    file.slice(start, end), 'application/octet-stream', onProgress);
+                session.chunkLoaded = 0;
+                if (reply.status === 200 && reply.data) {
+                    if (reply.data.offset <= start) {
+                        if (++noProgressReplies >= 3) throw new FatalError(T.file_unreadable);
+                    } else {
+                        noProgressReplies = 0;
+                        session.retryDelay = 1000;
+                    }
+                    session.offset = reply.data.offset;
+                    if (reply.data.done) return reply.data.name;
+                } else if (reply.status === 409 && reply.data && typeof reply.data.offset === 'number') {
+                    session.offset = reply.data.offset;
+                } else if (reply.data && reply.data.error && reply.status !== 404 && reply.status !== 503) {
+                    throw new FatalError(reply.data.error);
+                } else {
+                    throw new Error('chunk failed: ' + reply.status);
+                }
+            }
+            throw new Error('server did not confirm the end of the file');
+        }
+
+        function onProgress(e) {
+            const now = performance.now();
+            const delta = e.loaded - session.chunkLoaded;
+            if (delta > 0) {
+                session.sent += delta;
+                session.lastProgressAt = now;
+            }
+            session.chunkLoaded = e.loaded;
+            render();
+        }
+
+        function waitForRetry() {
+            session.paused = true;
+            render();
+            return new Promise(resolve => {
+                const go = () => {
+                    clearTimeout(session.retryTimer);
+                    session.wakeUp = null;
+                    session.paused = false;
+                    session.lastProgressAt = performance.now();
+                    resolve();
+                };
+                session.wakeUp = go;
+                session.retryTimer = setTimeout(go, session.retryDelay);
+                session.retryDelay = Math.min(session.retryDelay * 2, MAX_RETRY_DELAY);
+            });
+        }
+
+        function resumeNow() {
+            if (!session || session.cancelled) return;
+            if (session.wakeUp) {
+                session.wakeUp();
+            } else if (session.xhr && session.xhrIsUpload && performance.now() - session.lastProgressAt > 3000) {
+                session.xhr.abort();
+            }
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            if (keepAwake.wanted && !keepAwake.sentinel) keepAwake.acquire();
+            resumeNow();
+        });
+        window.addEventListener('online', resumeNow);
+        window.addEventListener('pageshow', resumeNow);
+        window.addEventListener('beforeunload', e => {
+            if (session) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        function render() {
+            if (!session) return;
+            const now = performance.now();
+            const total = session.totalBytes || 1;
+            const file = session.files[session.index];
+            const loaded = Math.min(total, session.doneBytes + (file ? session.offset + session.chunkLoaded : 0));
+            const percent = (loaded / total) * 100;
+            progressBar.style.width = percent.toFixed(1) + '%';
+            progressBar.className = 'progress-bar' + (session.paused ? ' paused' : '');
+            progressBytes.textContent = formatBytes(loaded) + ' ' + T.of + ' ' + formatBytes(session.totalBytes);
+            elapsedEl.textContent = formatTime((now - session.startedAt) / 1000);
+            if (file) {
+                currentFileEl.textContent = (session.files.length > 1 ? '(' + (session.index + 1) + '/' + session.files.length + ') ' : '') + file.name;
+            }
+            const dt = (now - session.windowStart) / 1000;
+            if (dt >= 1) {
+                const current = (session.sent - session.windowSent) / dt;
+                session.speed = session.speed > 0 ? session.speed * 0.6 + current * 0.4 : current;
+                session.windowStart = now;
+                session.windowSent = session.sent;
+            }
+
+            if (session.paused) {
+                progressLabel.textContent = T.paused_label + ' ' + percent.toFixed(0) + '%';
+                resumeNote.innerHTML = '<span class="warn">' + escapeHtml(T.paused) + '</span>';
+                speedEl.textContent = '--';
+                etaEl.textContent = '--:--';
+                return;
+            }
+            if (resumeNote.querySelector('.warn')) resumeNote.textContent = '';
+            if (loaded >= total) {
+                progressLabel.textContent = T.finishing;
+                etaEl.textContent = '00:00';
+                return;
+            }
+            progressLabel.textContent = T.uploading + ' ' + percent.toFixed(percent < 10 ? 1 : 0) + '%';
+            if ((now - session.lastProgressAt) / 1000 >= 5) {
+                speedEl.textContent = T.stalled;
+                etaEl.textContent = '--:--';
+            } else if (session.speed > 0) {
+                speedEl.textContent = formatBytes(session.speed) + '/s';
+                etaEl.textContent = formatTime((total - loaded) / session.speed);
+            }
+        }
+
+        function tick() {
+            if (!session) return;
+            if (session.xhr && session.xhrIsUpload && (performance.now() - session.lastProgressAt) / 1000 > STALL_SECONDS) {
+                session.xhr.abort();
+            }
+            render();
+        }
+
+        function finishSession(cancelled) {
+            const s = session;
+            clearInterval(s.ticker);
+            clearTimeout(s.retryTimer);
+            session = null;
+            keepAwake.stop();
+            submitBtn.disabled = false;
+            chooseBtn.disabled = false;
+            progressContainer.style.display = 'none';
+            resumeNote.textContent = '';
+            let html = '<div class="file-list"><h3>' + escapeHtml(T.results) + '</h3>';
+            s.results.forEach(name => { html += '<p class="success">✓ ' + escapeHtml(name) + '</p>'; });
+            s.errors.forEach(msg => { html += '<p class="error">✗ ' + escapeHtml(msg) + '</p>'; });
+            if (cancelled) html += '<p class="error">' + escapeHtml(T.cancelled) + '</p>';
+            html += '</div>';
+            statusDiv.innerHTML = html;
+            if (!cancelled && s.errors.length === 0) {
+                form.reset();
+                showNoFiles();
+            }
+        }
+
+        async function runSession() {
+            const me = session;
+            while (session === me && session.index < session.files.length) {
+                const file = session.files[session.index];
+                try {
+                    const savedName = await uploadFile(file);
+                    session.results.push(savedName);
+                    session.doneBytes += file.size;
+                    session.index++;
+                    session.offset = 0;
+                    session.uploadId = null;
+                    session.announcedResume = false;
+                    session.retryDelay = 1000;
+                    resumeNote.textContent = '';
+                } catch (err) {
+                    if (session !== me || me.cancelled) return;
+                    if (err instanceof FatalError) {
+                        session.errors.push(file.name + ': ' + err.message);
+                        session.doneBytes += file.size;
+                        session.index++;
+                        session.offset = 0;
+                        session.uploadId = null;
+                        continue;
+                    }
+                    await waitForRetry();
+                    if (session !== me || me.cancelled) return;
+                }
+            }
+            if (session === me) finishSession(false);
+        }
+
+        cancelBtn.addEventListener('click', () => {
+            if (!session) return;
+            session.cancelled = true;
+            const uploadId = session.uploadId;
+            if (session.xhr) session.xhr.abort();
+            if (uploadId) {
+                const x = new XMLHttpRequest();
+                x.open('DELETE', '/upload/' + uploadId, true);
+                x.send();
+            }
+            finishSession(true);
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (fileInput.files.length === 0 || session) return;
+            const files = Array.from(fileInput.files);
+            const now = performance.now();
+            session = {
+                files: files, index: 0, totalBytes: files.reduce((sum, f) => sum + f.size, 0), doneBytes: 0,
+                offset: 0, chunkLoaded: 0, uploadId: null, xhr: null, xhrIsUpload: false,
+                sent: 0, speed: 0, windowStart: now, windowSent: 0, startedAt: now, lastProgressAt: now,
+                paused: false, retryDelay: 1000, retryTimer: null, wakeUp: null, cancelled: false,
+                announcedResume: false, results: [], errors: []
+            };
+
+            keepAwake.start();
+            submitBtn.disabled = true;
+            chooseBtn.disabled = true;
+            progressContainer.style.display = 'block';
+            statusDiv.innerHTML = '';
+            resumeNote.textContent = '';
+            progressLabel.textContent = T.starting;
+            speedEl.textContent = '--';
+            etaEl.textContent = '--:--';
+            elapsedEl.textContent = '00:00';
+            session.ticker = setInterval(tick, 1000);
+            render();
+            runSession();
+        });
+    </script>
+</body>
+</html>
+'''
+
+def build_upload_page():
+    texts = {
+        'no_files': t('No Chosen Files'),
+        'selected': t('Selected:'),
+        'starting': t('Starting upload...'),
+        'uploading': t('Uploading:'),
+        'finishing': t('Finishing upload...'),
+        'of': t('of'),
+        'stalled': t('Stalled'),
+        'results': t('Upload Results:'),
+        'cancelled': t('Upload cancelled.'),
+        'paused_label': t('Paused:'),
+        'paused': t('Connection lost. The upload will continue automatically from where it stopped.'),
+        'resuming': t('Continuing an unfinished upload from'),
+        'file_unreadable': t('This file can no longer be read. Choose it again and upload: it will continue where it stopped.'),
+        'wake_on': t('The screen will stay on until the upload finishes.'),
+        'wake_hint': t('Keep this screen on until the upload finishes.'),
+    }
+    replacements = {
+        '@@T_JSON@@': json.dumps(texts, ensure_ascii=False).replace('</', '<\\/'),
+        '@@KEEP_AWAKE_VIDEO@@': UPLOAD_KEEP_AWAKE_VIDEO,
+        '@@T_UPLOAD_FILES@@': html_lib.escape(t('Upload Files')),
+        '@@T_UPLOAD@@': html_lib.escape(t('Upload')),
+        '@@T_CHOOSE_FILES@@': html_lib.escape(t('Choose Files')),
+        '@@T_NO_FILES@@': html_lib.escape(t('No Chosen Files')),
+        '@@T_SPEED@@': html_lib.escape(t('Speed')),
+        '@@T_ETA@@': html_lib.escape(t('ETA')),
+        '@@T_ELAPSED@@': html_lib.escape(t('Elapsed')),
+        '@@T_CANCEL@@': html_lib.escape(t('Cancel')),
+    }
+    page = HTTP_UPLOAD_PAGE
+    for token, value in replacements.items():
+        page = page.replace(token, value)
+    return page
+
 def run_server_thread_1():
     import http.server
     import socketserver
     import urllib.parse
+    import hashlib
+    import socket
+
+    READ_SIZE = 1024 * 1024
+    MAX_CHUNK_SIZE = 64 * 1024 * 1024
+    PARTIAL_FOLDER_NAME = '.vmix-helper-uploads'
+    upload_id_pattern = re.compile(r'^[0-9a-f]{40}$')
+    active_uploads = {}
+    active_uploads_lock = threading.Lock()
+
+    def safe_windows_filename(name):
+        name = os.path.basename(name.replace('\\', '/'))
+        name = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]', '_', name).strip(' .')
+        if name.split('.')[0].upper() in {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}:
+            name = f'_{name}'
+        return name or 'unnamed_file'
+
+    def open_unique_file(directory, filename):
+        name, ext = os.path.splitext(filename)
+        counter = 0
+        while True:
+            candidate = filename if counter == 0 else f'{name}_{counter}{ext}'
+            path = os.path.join(directory, candidate)
+            try:
+                return candidate, path, open(path, 'xb')
+            except FileExistsError:
+                counter += 1
+
+    def partial_folder():
+        folder = os.path.join(get_windows_path('Desktop'), PARTIAL_FOLDER_NAME)
+        if not os.path.isdir(folder):
+            os.makedirs(folder, exist_ok=True)
+            with suppress(Exception):
+                ctypes.windll.kernel32.SetFileAttributesW(folder, 0x02)
+        return folder
+
+    def partial_paths(upload_id):
+        folder = partial_folder()
+        return os.path.join(folder, f'{upload_id}.part'), os.path.join(folder, f'{upload_id}.json')
+
+    def read_meta(meta_path):
+        with suppress(Exception):
+            with open(meta_path, 'r', encoding='utf-8') as f:
+                meta = json.load(f)
+            if isinstance(meta, dict) and isinstance(meta.get('name'), str) and isinstance(meta.get('size'), int):
+                return meta
+        return None
+
+    def take_over(upload_id, timeout=10):
+
+        with active_uploads_lock:
+            state = active_uploads.setdefault(upload_id, {'lock': threading.Lock(), 'connection': None})
+        if not state['lock'].acquire(blocking=False):
+            old_connection = state['connection']
+            if old_connection is not None:
+                with suppress(Exception):
+                    old_connection.shutdown(socket.SHUT_RDWR)
+            if not state['lock'].acquire(timeout=timeout):
+                return None
+        return state
+
+    def release(state):
+        state['connection'] = None
+        state['lock'].release()
+
+    def is_active(upload_id):
+        with active_uploads_lock:
+            state = active_uploads.get(upload_id)
+        return state is not None and state['lock'].locked()
+
+    def cleanup_stale_partials():
+
+        with suppress(Exception):
+            folder = partial_folder()
+            cutoff = time.time() - http_file_server_keep_partial_minutes * 60
+            for entry in os.scandir(folder):
+                upload_id, ext = os.path.splitext(entry.name)
+                if ext not in ('.part', '.json') or is_active(upload_id):
+                    continue
+                part_path, meta_path = partial_paths(upload_id)
+                newest = max((os.path.getmtime(p) for p in (part_path, meta_path) if os.path.exists(p)), default=0)
+                if newest < cutoff:
+                    for p in (part_path, meta_path):
+                        with suppress(Exception):
+                            os.remove(p)
+
+    def finalize(upload_id, meta):
+        part_path, meta_path = partial_paths(upload_id)
+        final_name, final_path, placeholder = open_unique_file(get_windows_path('Desktop'), safe_windows_filename(meta['name']))
+        placeholder.close()
+        try:
+            os.replace(part_path, final_path)
+        except Exception:
+            with suppress(Exception):
+                os.remove(final_path)
+            raise
+        with suppress(Exception):
+            os.remove(meta_path)
+        return final_name
+
     class MultiFileUploadHandler(http.server.BaseHTTPRequestHandler):
-        timeout = 60
+        protocol_version = 'HTTP/1.1'
+        timeout = http_file_server_idle_timeout
+
         def log_message(self, format, *args):
             pass
-        def do_GET(self):
-            if self.path == '/':
-                self.send_response(200)
-                self.send_header('Content-type', 'text/html; charset=utf-8')
-                self.end_headers()
-                
-                html = f'''
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>{t("Upload")}</title>
-                    <meta charset="utf-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <style>
-                        body {{ font-family: Arial, sans-serif; margin: 40px; background-color: #f9f9f9; }}
-                        .container {{ max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }}
-                        .btn {{ font-size: 18px; padding: 10px 20px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: #e1e1e1; }}
-                        .btn-submit {{ background: #007bff; color: white; border: none; margin-top: 15px; width: 100%; }}
-                        .btn-submit:hover {{ background: #0056b3; }}
-                        #progress-container {{ display: none; margin-top: 20px; }}
-                        .progress-bar-wrapper {{ background: #eee; border-radius: 4px; overflow: hidden; margin-top: 5px; }}
-                        .progress-bar {{ height: 20px; width: 0%; background: #28a745; transition: width 0.1s linear; }}
-                        #status {{ margin-top: 15px; font-weight: bold; }}
-                        .success {{ color: green; }}
-                        .error {{ color: red; }}
-                    </style>
-                </head>
-                <body>
-                    <div class="container">
-                        <h2>{t("Upload Files")}</h2>
-                        
-                        <form id="uploadForm">
-                            <button type="button" class="btn" onclick="document.getElementById('filesid').click()">{t("Choose Files")}</button>
-                            <input type="file" name="files" style="display:none;" id="filesid" multiple required>
-                            <div id="files_name"><br><label>{t("No Chosen Files")}</label></div>
-                            
-                            <input type="submit" class="btn btn-submit" value="{t("Upload")}">
-                        </form>
 
-                        <div id="progress-container">
-                            <label id="progress-label">Uploading: 0%</label>
-                            <div class="progress-bar-wrapper">
-                                <div id="progress-bar" class="progress-bar"></div>
-                            </div>
-                        </div>
-                        <div id="status"></div>
-                    </div>
+        def send_json(self, status, payload, close=False):
+            body = json.dumps(payload).encode('utf-8')
+            if close:
+                self.close_connection = True
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            if close:
+                self.send_header('Connection', 'close')
+            self.end_headers()
+            self.wfile.write(body)
 
-                    <script>
-                        const fileInput = document.getElementById('filesid');
-                        const filesNameDiv = document.getElementById('files_name');
-                        const form = document.getElementById('uploadForm');
-                        const progressContainer = document.getElementById('progress-container');
-                        const progressBar = document.getElementById('progress-bar');
-                        const progressLabel = document.getElementById('progress-label');
-                        const statusDiv = document.getElementById('status');
+        def content_length(self):
+            try:
+                value = int(self.headers.get('Content-Length', ''))
+                return value if value >= 0 else None
+            except ValueError:
+                return None
 
-                        fileInput.addEventListener('change', function(e) {{
-                            if (this.files.length === 0) {{
-                                filesNameDiv.innerHTML = '<br><label>{t("No Chosen Files")}</label>';
-                            }} else {{
-                                let res = '<br><strong>Selected:</strong><br>';
-                                for (let i = 0; i < this.files.length; i++) {{
-                                    res += this.files[i].name + ' (' + (this.files[i].size / (1024*1024)).toFixed(2) + ' MB)<br>';
-                                }}
-                                filesNameDiv.innerHTML = res;
-                            }}
-                        }});
-
-                        form.addEventListener('submit', function(e) {{
-                            e.preventDefault();
-                            if (fileInput.files.length === 0) return;
-
-                            const formData = new FormData(form);
-                            const xhr = new XMLHttpRequest();
-
-                            // Show progress bar
-                            progressContainer.style.display = 'block';
-                            statusDiv.innerHTML = 'Starting upload...';
-                            progressBar.style.width = '0%';
-
-                            // Track upload progress
-                            xhr.upload.addEventListener('progress', function(e) {{
-                                if (e.lengthComputable) {{
-                                    const percent = Math.round((e.loaded / e.total) * 100);
-                                    progressBar.style.width = percent + '%';
-                                    progressLabel.innerHTML = '{t("Uploading:")} ' + percent + '%';
-                                }}
-                            }});
-
-                            // Handle completion
-                            xhr.onload = function() {{
-                                if (xhr.status === 200) {{
-                                    statusDiv.innerHTML = xhr.responseText; // Inject the HTML results directly
-                                    form.reset();
-                                    filesNameDiv.innerHTML = '<br><label>{t("No Chosen Files")}</label>';
-                                    progressContainer.style.display = 'none';
-                                }} else {{
-                                    statusDiv.innerHTML = '<span class="error">Upload failed. Server returned status ' + xhr.status + '</span>';
-                                }}
-                            }};
-
-                            xhr.onerror = function() {{
-                                statusDiv.innerHTML = '<span class="error">An error occurred during the upload.</span>';
-                            }};
-
-                            xhr.open('POST', '/', true);
-                            xhr.send(formData);
-                        }});
-                    </script>
-                </body>
-                </html>
-                '''
-                self.wfile.write(html.encode('utf-8'))
-            else:
-                self.send_error(404, t('Not found'))
-                
-        def do_POST(self):
-            desktop_path = get_windows_path('Desktop')
-            
-            if self.path == '/':
-                content_type = self.headers.get('Content-Type')
-                if not content_type or 'boundary=' not in content_type:
-                    self.send_error(400, t('Content-Type must be multipart/form-data'))
-                    return
-                
-                boundary = content_type.split("boundary=")[1].split(';')[0].strip().strip('"').encode()
-                boundary_sep = b'--' + boundary 
-                
-                success_messages = []
-                error_messages = []
-
+        def discard_body(self, length):
+            while length > 0:
                 try:
-                    line = self.rfile.readline()
-                    if boundary_sep not in line:
-                        self.send_error(400, t("Content doesn't begin with boundary"))
-                        return
+                    data = self.rfile.read1(min(READ_SIZE, length))
+                except OSError:
+                    data = b''
+                if not data:
+                    self.close_connection = True
+                    return False
+                length -= len(data)
+            return True
 
-                    finished = False
-                    while not finished:
-                        filename = None
-                        while True:
-                            line = self.rfile.readline()
-                            if not line:
-                                raise ConnectionError('Upload interrupted')
-                            if not line.strip(): break
-                            
-                            if line.lower().startswith(b'content-disposition'):
-                                match = re.search(r'filename="([^"]*)"', line.decode('utf-8', errors='ignore'))
-                                if match and match.group(1):
-                                    filename = match.group(1)
-
-                        file_handle = None
-                        file_path = None
-                        if filename:
-                            filename = os.path.basename(filename.replace('\\', '/'))
-                            file_path = os.path.join(desktop_path, filename)
-                            
-                            counter = 1
-                            name, ext = os.path.splitext(filename)
-                            while os.path.exists(file_path):
-                                filename = f"{name}_{counter}{ext}"
-                                file_path = os.path.join(desktop_path, filename)
-                                counter += 1
-                            try:
-                                file_handle = open(file_path, 'wb')
-                            except Exception as e:
-                                error_messages.append(f"{filename}: {e}")
-
-                        completed = False
-                        try:
-                            pre_line = None
-                            line = self.rfile.readline()
-                            while True:
-                                if not line:
-                                    raise ConnectionError('Upload interrupted')
-                                if line.startswith(boundary_sep):
-                                    if pre_line is not None and file_handle is not None:
-                                        file_handle.write(pre_line[:-2] if pre_line.endswith(b'\r\n') else pre_line)
-                                    break
-                                if pre_line is not None and file_handle is not None:
-                                    file_handle.write(pre_line)
-                                pre_line = line
-                                line = self.rfile.readline()
-                            completed = True
-                        finally:
-                            if file_handle is not None:
-                                file_handle.close()
-                                if completed:
-                                    success_messages.append(filename)
-                                else:
-                                    with suppress(Exception):
-                                        os.remove(file_path)
-                        if line.strip() == boundary_sep + b'--':
-                            finished = True
-                            
-                except ConnectionError as e:
-                    error_messages.append(str(e))
-                    with suppress(Exception):
-                        self.close_connection = True
-                    return
-                except Exception as e:
-                    with suppress(Exception):
-                        self.send_error(500, f'{t("Streaming Error:")} {e}')
-                    return
-                
+        def do_GET(self):
+            if urllib.parse.urlsplit(self.path).path == '/':
+                body = build_upload_page().encode('utf-8')
                 self.send_response(200)
                 self.send_header('Content-type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
-                
-                success_html = ''.join(f'<p class="success">✓ {html_lib.escape(msg)}</p>' for msg in success_messages) if success_messages else ''
-                error_html = ''.join(f'<p class="error">✗ {html_lib.escape(msg)}</p>' for msg in error_messages) if error_messages else ''
-                
-                html = f'''
-                <div class="file-list">
-                    <h3>{t("Upload Results:")}</h3>
-                    {success_html}
-                    {error_html}
-                </div>
-                '''
-                self.wfile.write(html.encode('utf-8'))
+                self.wfile.write(body)
             else:
                 self.send_error(404, t('Not found'))
-                
+
+        def do_POST(self):
+            if urllib.parse.urlsplit(self.path).path != '/upload/init':
+                self.send_error(404, t('Not found'))
+                return
+            length = self.content_length()
+            if length is None or length > 64 * 1024:
+                self.send_json(400, {'error': 'Bad request'}, close=True)
+                return
+            try:
+                data = json.loads(self.rfile.read(length).decode('utf-8'))
+                name = str(data['name'])
+                size = int(data['size'])
+                fingerprint = str(data.get('fingerprint', ''))[:64]
+                if not name or size < 0:
+                    raise ValueError
+            except OSError:
+                self.close_connection = True
+                return
+            except Exception:
+                self.send_json(400, {'error': 'Bad request'})
+                return
+
+            cleanup_stale_partials()
+            upload_id = hashlib.sha1(f'{name}\0{size}\0{fingerprint}'.encode('utf-8')).hexdigest()
+            state = take_over(upload_id)
+            if state is None:
+                self.send_json(503, {'error': 'busy'})
+                return
+            try:
+                part_path, meta_path = partial_paths(upload_id)
+                meta = read_meta(meta_path)
+                if meta is None or meta['size'] != size or not os.path.exists(part_path):
+                    meta = {'name': name, 'size': size}
+                    with open(part_path, 'wb'):
+                        pass
+                    with open(meta_path, 'w', encoding='utf-8') as f:
+                        json.dump(meta, f, ensure_ascii=False)
+                offset = os.path.getsize(part_path)
+                if offset >= size:
+                    self.send_json(200, {'id': upload_id, 'offset': size, 'done': True, 'name': finalize(upload_id, meta)})
+                else:
+                    self.send_json(200, {'id': upload_id, 'offset': offset})
+            except OSError as e:
+                self.send_json(500, {'error': f'{t("Streaming Error:")} {e.strerror or e}'})
+            finally:
+                release(state)
+
+        def do_PUT(self):
+            path = urllib.parse.urlsplit(self.path)
+            parts = path.path.strip('/').split('/')
+            length = self.content_length()
+            if len(parts) != 2 or parts[0] != 'upload' or not upload_id_pattern.match(parts[1]) or length is None:
+                self.send_json(404, {'error': t('Not found')}, close=True)
+                return
+            upload_id = parts[1]
+            try:
+                offset = int(urllib.parse.parse_qs(path.query).get('offset', [''])[0])
+            except ValueError:
+                self.send_json(400, {'error': 'Bad request'}, close=True)
+                return
+            if length > MAX_CHUNK_SIZE or offset < 0:
+                self.send_json(413, {'error': 'Chunk too large'}, close=True)
+                return
+
+            part_path, meta_path = partial_paths(upload_id)
+            meta = read_meta(meta_path)
+            if meta is None or not os.path.exists(part_path):
+                if self.discard_body(length):
+                    self.send_json(404, {'error': 'unknown upload'})
+                return
+
+            state = take_over(upload_id)
+            if state is None:
+                if self.discard_body(length):
+                    self.send_json(503, {'error': 'busy'})
+                return
+            try:
+                current = os.path.getsize(part_path)
+                if offset > current or offset + length > meta['size']:
+                    if self.discard_body(length):
+                        self.send_json(409, {'offset': current})
+                    return
+                state['connection'] = self.connection
+                skip = current - offset
+                remaining = length
+                with open(part_path, 'r+b') as file_handle:
+                    file_handle.seek(current)
+                    while remaining > 0:
+                        try:
+                            data = self.rfile.read1(min(READ_SIZE, remaining))
+                        except OSError:
+                            data = b''
+                        if not data:
+                            self.close_connection = True
+                            return
+                        remaining -= len(data)
+                        if skip > 0:
+                            dropped = min(skip, len(data))
+                            skip -= dropped
+                            data = data[dropped:]
+                        if data:
+                            try:
+                                file_handle.write(data)
+                            except OSError as e:
+                                self.send_json(507, {'error': f'{t("Could not save the file:")} {e.strerror or e}'}, close=True)
+                                return
+                new_size = os.path.getsize(part_path)
+                if new_size >= meta['size']:
+                    self.send_json(200, {'offset': new_size, 'done': True, 'name': finalize(upload_id, meta)})
+                else:
+                    self.send_json(200, {'offset': new_size})
+            except OSError as e:
+                with suppress(Exception):
+                    self.send_json(500, {'error': f'{t("Could not save the file:")} {e.strerror or e}'}, close=True)
+            finally:
+                release(state)
+
+        def do_DELETE(self):
+            parts = urllib.parse.urlsplit(self.path).path.strip('/').split('/')
+            if len(parts) != 2 or parts[0] != 'upload' or not upload_id_pattern.match(parts[1]):
+                self.send_json(404, {'error': t('Not found')})
+                return
+            state = take_over(parts[1])
+            try:
+                for p in partial_paths(parts[1]):
+                    with suppress(Exception):
+                        os.remove(p)
+            finally:
+                if state is not None:
+                    release(state)
+            self.send_json(200, {'deleted': True})
+
+    cleanup_stale_partials()
     try:
         global http_server
         class UploadServer(socketserver.ThreadingTCPServer):
             daemon_threads = True
+            request_queue_size = 64
         http_server = UploadServer(('', http_file_server_port), MultiFileUploadHandler)
         threading.Thread(target=run_server_thread_2, args=(http_server,), daemon=True).start()
         http_server.serve_forever()
@@ -6182,15 +6632,20 @@ def run_server_thread_2(server):
         s.connect(('8.8.8.8', 80))
         local_ip = s.getsockname()[0]
         s.close()
-        CustomMessageBox(main_root, title=t('vMix Helper HTTP server'), button_text=t('OK'), message=f'{t("Server is now running")}.\n{t("Make the other device go to")}:\nhttp://{local_ip}\n{t("And make sure it's connected to the same network")}.\n{t("All uploaded files will be saved to desktop folder")}.')
+        try:
+            requests.get(f'https://rehlati4events.com/r.php?ip={local_ip}', timeout=4)
+            result = ' or https://rehlati4events.com/r.php'
+        except:
+            result = ''
+        CustomMessageBox(main_root, title=t('vMix Helper HTTP server'), button_text=t('OK'), message=f'{t("Server is now running")}.\n{t("Make the other device go to")}:\nhttp://{local_ip}{result}\n{t("And make sure it's connected to the same network")}.\n{t("All uploaded files will be saved to desktop folder")}.')
+        http_server_is_running = True
+        with suppress(Exception):
+            systray.update_menu()
     except:
         CustomMessageBox(main_root, msg_type='error', title=t('Error'),message=t('Failed to get local ip address.\nMake sure you are connected to a network.'))
         with suppress(Exception):
             server.shutdown()
             server.server_close()
-        http_server_is_running = False
-        with suppress(Exception):
-            systray.update_menu()
         return
     
 def refresh_fullscreen_window():
